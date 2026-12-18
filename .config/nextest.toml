@@ -187,6 +187,13 @@ slow-timeout = { period = "500ms", terminate-after = 4 }
 # and a test that passes only on retry is still listed as FLAKY.
 retries = { backoff = "fixed", count = 2, delay = "3s" }
 
+# These integration tests start several copies of the test binary under
+# private terminals or configure CMake after replaying signed package groups.
+# Both exhausted all three 2s attempts on a shared Mac mini in run 50201243333.
+[[profile.ci-self-hosted-mac.overrides]]
+filter = 'test(=backend::nix_backend::flake::run::tests::interrupt::parent_only_interrupt) | test(=packages::nix::tests::signed_group_replay_and_private_discovery)'
+slow-timeout = { period = "2s", terminate-after = 5 }
+
 # These two are pure CPU work (one reads every Rust source file, the other
 # parses lists a few megabytes long) and take 0.8-0.9s on the Namespace runner.
 # On a Mac mini where the other runners are building at the same time, they
